@@ -47,5 +47,7 @@ contextBridge.exposeInMainWorld('examVault', {
   importZip: (password?: string) => ipcRenderer.invoke('backup:importZip', password),
   saveDriveConfig: (config: VaultData['googleDrive']) =>
     ipcRenderer.invoke('backup:saveDriveConfig', config),
+  googleSignIn: (clientId: string, clientSecret: string) =>
+    ipcRenderer.invoke('backup:googleSignIn', clientId, clientSecret),
   uploadDrive: (password?: string) => ipcRenderer.invoke('backup:uploadDrive', password),
 });

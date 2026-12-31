@@ -1,8 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import http from 'http';
 import crypto from 'crypto';
 import archiver from 'archiver';
 import AdmZip from 'adm-zip';
+import { shell } from 'electron';
 import { google } from 'googleapis';
 import type { GoogleDriveConfig } from '../../src/types/vault';
 
@@ -121,4 +123,74 @@ export async function uploadToGoogleDrive(
     fileId: res.data.id ?? '',
     name: res.data.name ?? fileName,
   };
+}
+
+export async function signInWithGoogle(
+  clientId: string,
+  clientSecret: string
+): Promise<{ refreshToken: string }> {
+  if (!clientId || !clientSecret) {
+    throw new Error('Please enter your Google OAuth Client ID and Client Secret first.');
+  }
+
+  return new Promise((resolve, reject) => {
+    const server = http.createServer(async (req, res) => {
+      try {
+        if (!req.url || !req.url.startsWith('/oauth2callback')) {
+          res.writeHead(404);
+          res.end();
+          return;
+        }
+
+        const address = server.address();
+        const port = typeof address === 'object' && address ? address.port : 0;
+        const redirectUri = `http://127.0.0.1:${port}/oauth2callback`;
+        const url = new URL(req.url, `http://127.0.0.1:${port}`);
+        const code = url.searchParams.get('code');
+        const error = url.searchParams.get('error');
+
+        if (error || !code) {
+          res.writeHead(400, { 'Content-Type': 'text/html' });
+          res.end('<h2>Google Sign-In cancelled or failed.</h2><p>You can close this tab.</p>');
+          server.close();
+          reject(new Error(error ? `Google OAuth error: ${error}` : 'No authorization code received.'));
+          return;
+        }
+
+        const oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUri);
+        const { tokens } = await oauth2Client.getToken(code);
+
+        if (!tokens.refresh_token) {
+          res.writeHead(400, { 'Content-Type': 'text/html' });
+          res.end('<h2>No refresh token received.</h2><p>Please revoke app access in your Google Account and try again.</p>');
+          server.close();
+          reject(new Error('No refresh token returned by Google.'));
+          return;
+        }
+
+        res.writeHead(200, { 'Content-Type': 'text/html' });
+        res.end('<h2>Signed in to Google Drive!</h2><p>You can close this tab and return to ExamVault.</p>');
+        server.close();
+        resolve({ refreshToken: tokens.refresh_token });
+      } catch (err) {
+        server.close();
+        reject(err);
+      }
+    });
+
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      const redirectUri = `http://127.0.0.1:${port}/oauth2callback`;
+      const oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUri);
+      const authUrl = oauth2Client.generateAuthUrl({
+        access_type: 'offline',
+        prompt: 'consent',
+        scope: ['https://www.googleapis.com/auth/drive.file'],
+      });
+      shell.openExternal(authUrl);
+    });
+
+    server.on('error', (err) => reject(err));
+  });
 }

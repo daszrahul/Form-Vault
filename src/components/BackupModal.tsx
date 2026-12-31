@@ -54,6 +54,25 @@ export const BackupModal: React.FC<BackupModalProps> = ({
     }
   };
 
+  const handleGoogleSignIn = async () => {
+    setBusy(true);
+    setStatus('Opening Google Sign-In in your browser...');
+    try {
+      const { refreshToken } = await window.examVault.googleSignIn(
+        driveConfig.clientId,
+        driveConfig.clientSecret
+      );
+      const updated = { ...driveConfig, refreshToken };
+      setDriveConfig(updated);
+      await window.examVault.saveDriveConfig(updated);
+      setStatus('Signed in with Google! Refresh token saved.');
+    } catch (err) {
+      setStatus(`Google Sign-In failed: ${(err as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleDriveUpload = async () => {
     setBusy(true);
     setStatus('');

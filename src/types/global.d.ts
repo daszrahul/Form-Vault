@@ -58,6 +58,7 @@ export interface ExamVaultAPI {
   ) => Promise<{ path: string; sizeBytes: number; encrypted: boolean } | null>;
   importZip: (password?: string) => Promise<VaultData | null>;
   saveDriveConfig: (config: VaultData['googleDrive']) => Promise<boolean>;
+  googleSignIn: (clientId: string, clientSecret: string) => Promise<{ refreshToken: string }>;
   uploadDrive: (password?: string) => Promise<{ fileId: string; name: string }>;
 }
 

@@ -4,7 +4,7 @@ import fs from 'fs';
 import { VaultStore, createEmptyProfile, hashPin, verifyPin } from './services/vaultStore';
 import { processImage, ImageProcessOptions } from './services/imageProcessor';
 import { imagesToPdf } from './services/pdfProcessor';
-import { exportVaultZip, importVaultZip, uploadToGoogleDrive } from './services/backupService';
+import { exportVaultZip, importVaultZip, uploadToGoogleDrive, signInWithGoogle } from './services/backupService';
 import { extractFieldsFromImage, parseFieldsFromText } from './services/ocrService';
 import type { ExamPreset, Profile, VaultData } from '../src/types/vault';
 
@@ -252,6 +252,10 @@ ipcMain.handle('backup:saveDriveConfig', (_e, config: VaultData['googleDrive']) 
   data.googleDrive = config;
   store.save(data);
   return true;
+});
+
+ipcMain.handle('backup:googleSignIn', async (_e, clientId: string, clientSecret: string) => {
+  return signInWithGoogle(clientId, clientSecret);
 });
 
 ipcMain.handle('backup:uploadDrive', async (_e, password?: string) => {

@@ -28,7 +28,7 @@ function createWindow() {
   if (process.env.VITE_DEV_SERVER_URL || !app.isPackaged) {
     mainWindow.loadURL('http://localhost:5173');
   } else {
-    mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
+    mainWindow.loadFile(path.join(__dirname, '../../dist/index.html'));
   }
 }
 

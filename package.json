@@ -1,6 +1,6 @@
 {
   "name": "formvault",
-  "version": "1.0.0",
+  "version": "0.2.0-beta.1",
   "description": "Local-first desktop app for exam form profiles and document/image studio",
   "main": "dist-electron/electron/main.js",
   "scripts": {
@@ -14,11 +14,13 @@
     "archiver": "^7.0.1",
     "archiver-utils": "^5.0.2",
     "googleapis": "^144.0.0",
+    "jszip": "^3.10.2",
     "lucide-react": "^0.468.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.9.155",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "scrypt-js": "^3.0.1",
     "sharp": "^0.33.5",
     "tesseract.js": "^7.0.0"
   },
@@ -48,23 +50,21 @@
     },
     "files": [
       "dist/**/*",
-      "dist-electron/**/*"
+      "dist-electron/**/*",
+      "build/icon.png"
     ],
     "win": {
+      "icon": "build/icon.png",
       "target": [
-        {
-          "target": "nsis",
-          "arch": ["x64", "ia32", "arm64"]
-        },
-        {
-          "target": "portable",
-          "arch": ["x64", "ia32", "arm64"]
-        },
-        {
-          "target": "zip",
-          "arch": ["x64", "ia32", "arm64"]
-        }
+        "nsis",
+        "portable"
       ]
+    },
+    "nsis": {
+      "artifactName": "${productName}-${version}-${arch}-Setup.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-${arch}-Portable.${ext}"
     }
   }
 }

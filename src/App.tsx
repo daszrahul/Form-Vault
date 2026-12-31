@@ -176,6 +176,7 @@ export default function App() {
                   onClick={() => {
                     setActiveProfile(p);
                     window.examVault.setActiveProfile(p.id);
+                    setView('profile');
                   }}
                   className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium cursor-pointer transition-all duration-200 ease-out hover:translate-x-0.5 active:scale-[0.98] ${
                     activeProfile?.id === p.id

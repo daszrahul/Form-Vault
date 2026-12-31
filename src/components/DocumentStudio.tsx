@@ -48,8 +48,16 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
   const [dpi, setDpi] = useState<number>(200);
   const [rotate, setRotate] = useState<number>(0);
   const [cleanup, setCleanup] = useState<'none' | 'signature' | 'enhance'>('none');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
+
+  const syncFormatFromName = (name: string) => {
+    const ext = name.split('.').pop()?.toLowerCase();
+    if (ext === 'pdf') setFormat('pdf');
+    else if (ext === 'png') setFormat('png');
+    else if (ext === 'jpg' || ext === 'jpeg') setFormat('jpg');
+  };
 
   useEffect(() => {
     if (!initialFileId) return;
@@ -57,6 +65,7 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
       if (res) {
         setSourceDataUrl(res.dataUrl);
         setSourceName(res.meta.originalName);
+        syncFormatFromName(res.meta.originalName);
         setOutputDataUrl('');
         setOutputMeta(null);
       }
@@ -77,6 +86,7 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setSourceName(file.name);
+    syncFormatFromName(file.name);
     const reader = new FileReader();
     reader.onload = () => {
       setSourceDataUrl(reader.result as string);
@@ -262,75 +272,90 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
           </div>
 
           {format !== 'pdf' && (
-            <>
-              <div className="grid grid-cols-4 gap-2">
-                <div>
-                  <label className="text-[11px] text-slate-400">Width</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={width}
-                    onChange={(e) => setWidth(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] text-slate-400">Height</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={height}
-                    onChange={(e) => setHeight(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="text-[11px] text-slate-400">Unit</label>
-                  <select
-                    value={unit}
-                    onChange={(e) => setUnit(e.target.value as DimensionUnit)}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  >
-                    <option value="px">px</option>
-                    <option value="cm">cm</option>
-                    <option value="mm">mm</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="text-[11px] text-slate-400">DPI</label>
-                  <input
-                    type="number"
-                    value={dpi}
-                    onChange={(e) => setDpi(Number(e.target.value))}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  />
-                </div>
-              </div>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((v) => !v)}
+                className="w-full flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800/60"
+              >
+                <span>
+                  {showAdvanced ? 'Hide' : 'Show'} Dimensions &amp; Cleanup ({width}×{height} {unit} @ {dpi} DPI)
+                </span>
+                <span className="text-slate-500">{showAdvanced ? '▲' : '▼'}</span>
+              </button>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-[11px] text-slate-400">Cleanup</label>
-                  <select
-                    value={cleanup}
-                    onChange={(e) => setCleanup(e.target.value as typeof cleanup)}
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
-                  >
-                    <option value="none">None</option>
-                    <option value="signature">Signature (Crisp B&W)</option>
-                    <option value="enhance">Enhance & Sharpen</option>
-                  </select>
+              {showAdvanced && (
+                <div className="space-y-3 pt-1">
+                  <div className="grid grid-cols-4 gap-2">
+                    <div>
+                      <label className="text-[11px] text-slate-400">Width</label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={width}
+                        onChange={(e) => setWidth(Number(e.target.value))}
+                        className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] text-slate-400">Height</label>
+                      <input
+                        type="number"
+                        step="0.1"
+                        value={height}
+                        onChange={(e) => setHeight(Number(e.target.value))}
+                        className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] text-slate-400">Unit</label>
+                      <select
+                        value={unit}
+                        onChange={(e) => setUnit(e.target.value as DimensionUnit)}
+                        className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
+                      >
+                        <option value="px">px</option>
+                        <option value="cm">cm</option>
+                        <option value="mm">mm</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="text-[11px] text-slate-400">DPI</label>
+                      <input
+                        type="number"
+                        value={dpi}
+                        onChange={(e) => setDpi(Number(e.target.value))}
+                        className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[11px] text-slate-400">Cleanup</label>
+                      <select
+                        value={cleanup}
+                        onChange={(e) => setCleanup(e.target.value as typeof cleanup)}
+                        className="w-full rounded-lg border border-slate-800 bg-slate-950 px-2 py-1.5 text-xs text-slate-200"
+                      >
+                        <option value="none">None</option>
+                        <option value="signature">Signature (Crisp B&W)</option>
+                        <option value="enhance">Enhance & Sharpen</option>
+                      </select>
+                    </div>
+                    <div className="flex items-end">
+                      <button
+                        type="button"
+                        onClick={() => setRotate((r) => (r + 90) % 360)}
+                        className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
+                      >
+                        <RotateCw className="w-3.5 h-3.5" /> Rotate ({rotate}°)
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-end">
-                  <button
-                    type="button"
-                    onClick={() => setRotate((r) => (r + 90) % 360)}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800"
-                  >
-                    <RotateCw className="w-3.5 h-3.5" /> Rotate ({rotate}°)
-                  </button>
-                </div>
-              </div>
-            </>
+              )}
+            </div>
           )}
 
           <button
@@ -339,7 +364,12 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
             onClick={handleProcess}
             className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
           >
-            <Wand2 className="w-4 h-4" /> {busy ? 'Processing...' : 'Process Document'}
+            <Wand2 className="w-4 h-4" />{' '}
+            {busy
+              ? 'Processing...'
+              : (sourceName.split('.').pop()?.toLowerCase().replace('jpeg', 'jpg') ?? '') === format
+                ? 'Process Document'
+                : 'Process & Convert'}
           </button>
         </div>
 
@@ -408,7 +438,9 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
               />
             )
           ) : (
-            <p className="text-xs text-slate-500">Select a file and click Process Document</p>
+            <p className="text-xs text-slate-500">Select a file and click {(sourceName.split('.').pop()?.toLowerCase().replace('jpeg', 'jpg') ?? '') === format
+              ? 'Process Document'
+              : 'Process & Convert'}</p>
           )}
         </div>
       </div>

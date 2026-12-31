@@ -48,10 +48,55 @@ jobs:
           name: FormVault-Windows
           path: release/*.exe
 
-      - name: Attach binary to GitHub Release
-        if: ${{ inputs.tag != '' }}
+  build-macos:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and package Electron app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: |
+          npm run build
+          npx electron-builder --mac dmg zip --x64 --arm64 --publish never
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FormVault-macOS
+          path: |
+            release/*.dmg
+            release/*.zip
+
+  release:
+    needs: [build-windows, build-macos]
+    if: ${{ inputs.tag != '' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Attach binaries to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
           prerelease: ${{ inputs.prerelease }}
-          files: release/*.exe
+          files: |
+            artifacts/*.exe
+            artifacts/*.dmg
+            artifacts/*.zip

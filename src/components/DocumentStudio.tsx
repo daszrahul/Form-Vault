@@ -183,9 +183,9 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
   const allPresets = [...BUILTIN_PRESETS, ...customPresets];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 h-full">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:h-full">
       {/* Controls */}
-      <div className="lg:col-span-5 space-y-4 overflow-y-auto pr-1">
+      <div className="lg:col-span-5 space-y-4 lg:overflow-y-auto lg:pr-1">
         <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-3">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -237,8 +237,8 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             3. Size, Dimensions & Format
           </span>
-          <div className="grid grid-cols-3 gap-2">
-            <div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="col-span-2 sm:col-span-1">
               <label className="text-[11px] text-slate-400">Format</label>
               <select
                 value={format}
@@ -286,7 +286,7 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
 
               {showAdvanced && (
                 <div className="space-y-3 pt-1">
-                  <div className="grid grid-cols-4 gap-2">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     <div>
                       <label className="text-[11px] text-slate-400">Width</label>
                       <input
@@ -381,8 +381,8 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
       </div>
 
       {/* Preview */}
-      <div className="lg:col-span-7 flex flex-col rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+      <div className="lg:col-span-7 flex flex-col rounded-xl border border-slate-800 bg-slate-900/40 p-3 sm:p-4 min-h-[320px] lg:min-h-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
           <div>
             <h3 className="text-sm font-semibold text-slate-200">Output Preview</h3>
             {outputMeta && (
@@ -416,7 +416,7 @@ export const DocumentStudio: React.FC<DocumentStudioProps> = ({
           )}
         </div>
 
-        <div className="flex-1 flex items-center justify-center overflow-hidden rounded-lg bg-slate-950/60 border border-slate-800/60 p-4">
+        <div className="flex-1 min-h-[240px] flex items-center justify-center overflow-hidden rounded-lg bg-slate-950/60 border border-slate-800/60 p-3 sm:p-4">
           {outputDataUrl ? (
             format === 'pdf' ? (
               <iframe src={outputDataUrl} className="w-full h-full rounded" title="PDF Preview" />

@@ -7,6 +7,8 @@ import {
   Lock,
   Trash2,
   FolderKanban,
+  Menu,
+  X,
 } from 'lucide-react';
 import type { ExamPreset, Profile, VaultData } from './types/vault';
 import { ProfileForm } from './components/ProfileForm';
@@ -28,6 +30,7 @@ export default function App() {
   const [locked, setLocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const refreshVault = async () => {
     const data = await window.examVault.loadVault();
@@ -142,18 +145,92 @@ export default function App() {
   const profiles = vault ? Object.values(vault.profiles) : [];
 
   return (
-    <div className="flex h-screen bg-slate-950 text-slate-100 overflow-hidden">
-      {/* Sidebar */}
-      <aside className="w-64 border-r border-slate-800 bg-slate-900/50 flex flex-col justify-between p-4">
-        <div className="space-y-5">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white">
-              FV
+    <div className="flex flex-col md:flex-row min-h-screen md:h-screen bg-slate-950 text-slate-100 md:overflow-hidden">
+      {/* Mobile Header */}
+      <header className="flex md:hidden items-center justify-between border-b border-slate-800 bg-slate-900/90 backdrop-blur px-4 py-3 sticky top-0 z-30">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className="rounded-lg p-1.5 text-slate-300 hover:bg-slate-800 hover:text-white"
+            aria-label="Open menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+            FV
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-sm font-bold leading-tight truncate">FormVault</h1>
+            {activeProfile && (
+              <p className="text-[11px] text-slate-400 truncate">{activeProfile.name}</p>
+            )}
+          </div>
+        </div>
+        {activeProfile && (
+          <div className="flex items-center gap-1 rounded-lg bg-slate-800/80 p-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setView('profile')}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                view === 'profile'
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              Profile
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStudioFileId(undefined);
+                setView('studio');
+              }}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                view === 'studio'
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              Studio
+            </button>
+          </div>
+        )}
+      </header>
+
+      {/* Mobile Drawer Backdrop */}
+      {mobileNavOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/60 md:hidden"
+          onClick={() => setMobileNavOpen(false)}
+        />
+      )}
+
+      {/* Sidebar / Mobile Drawer */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] border-r border-slate-800 bg-slate-900 md:bg-slate-900/50 flex flex-col justify-between p-4 transition-transform duration-200 ease-out md:static md:w-64 md:translate-x-0 md:shrink-0 ${
+          mobileNavOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="space-y-5 overflow-y-auto">
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white">
+                FV
+              </div>
+              <div>
+                <h1 className="text-sm font-bold leading-tight">FormVault</h1>
+                <p className="text-[11px] text-slate-400">100% Local & Private</p>
+              </div>
             </div>
-            <div>
-              <h1 className="text-sm font-bold leading-tight">FormVault</h1>
-              <p className="text-[11px] text-slate-400">100% Local & Private</p>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              className="md:hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              aria-label="Close menu"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
           <div className="space-y-1.5">
@@ -162,7 +239,10 @@ export default function App() {
                 <Users className="w-3.5 h-3.5" /> Profiles
               </span>
               <button
-                onClick={handleCreateProfile}
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  handleCreateProfile();
+                }}
                 className="text-indigo-400 hover:text-indigo-300"
                 title="New Profile"
               >
@@ -177,6 +257,7 @@ export default function App() {
                     setActiveProfile(p);
                     window.examVault.setActiveProfile(p.id);
                     setView('profile');
+                    setMobileNavOpen(false);
                   }}
                   className={`group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium cursor-pointer transition-all duration-200 ease-out hover:translate-x-0.5 active:scale-[0.98] ${
                     activeProfile?.id === p.id
@@ -190,7 +271,8 @@ export default function App() {
                       e.stopPropagation();
                       handleDeleteProfile(p.id);
                     }}
-                    className="opacity-0 group-hover:opacity-100 text-rose-300 hover:text-rose-200"
+                    className="opacity-70 md:opacity-0 md:group-hover:opacity-100 text-rose-300 hover:text-rose-200 shrink-0 ml-2"
+                    title="Delete Profile"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -207,7 +289,10 @@ export default function App() {
           {activeProfile && (
             <div className="space-y-1.5 border-t border-slate-800 pt-4">
               <button
-                onClick={() => setView('profile')}
+                onClick={() => {
+                  setView('profile');
+                  setMobileNavOpen(false);
+                }}
                 className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ease-out hover:translate-x-0.5 active:scale-[0.98] ${
                   view === 'profile'
                     ? 'bg-slate-800 text-white shadow-sm'
@@ -220,6 +305,7 @@ export default function App() {
                 onClick={() => {
                   setStudioFileId(undefined);
                   setView('studio');
+                  setMobileNavOpen(false);
                 }}
                 className={`w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ease-out hover:translate-x-0.5 active:scale-[0.98] ${
                   view === 'studio'
@@ -235,13 +321,19 @@ export default function App() {
 
         <div className="space-y-2 border-t border-slate-800 pt-3">
           <button
-            onClick={() => setShowBackup(true)}
+            onClick={() => {
+              setMobileNavOpen(false);
+              setShowBackup(true);
+            }}
             className="w-full flex items-center gap-2 rounded-lg bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
           >
             <Shield className="w-4 h-4 text-emerald-400" /> Backup & Drive
           </button>
           <button
-            onClick={handleSetAppPin}
+            onClick={() => {
+              setMobileNavOpen(false);
+              handleSetAppPin();
+            }}
             className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-slate-200"
           >
             <Lock className="w-4 h-4" /> Set / Remove App PIN
@@ -250,7 +342,7 @@ export default function App() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-6 overflow-hidden">
+      <main className="flex-1 p-3 sm:p-4 md:p-6 min-w-0 overflow-y-auto lg:overflow-hidden">
         {!activeProfile ? (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-4">
             <h2 className="text-xl font-bold text-slate-200">Welcome to FormVault</h2>

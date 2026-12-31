@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, dialog, shell, Menu } from 'electron';
 import path from 'path';
 import fs from 'fs';
 import { VaultStore, createEmptyProfile, hashPin, verifyPin } from './services/vaultStore';
@@ -12,12 +12,15 @@ let mainWindow: BrowserWindow | null = null;
 let store: VaultStore;
 
 function createWindow() {
+  Menu.setApplicationMenu(null);
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
     minWidth: 1024,
     minHeight: 700,
     backgroundColor: '#020617',
+    autoHideMenuBar: true,
+    icon: path.join(__dirname, '../../build/icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -230,8 +233,8 @@ ipcMain.handle('presets:saveCustom', (_e, preset: ExamPreset) => {
 ipcMain.handle('backup:exportZip', async (_e, password?: string) => {
   const stamp = new Date().toISOString().slice(0, 10);
   const res = await dialog.showSaveDialog({
-    defaultPath: `examvault-backup-${stamp}.zip`,
-    filters: [{ name: 'ExamVault Backup', extensions: ['zip'] }],
+    defaultPath: `formvault-backup-${stamp}.zip`,
+    filters: [{ name: 'FormVault Backup', extensions: ['zip'] }],
   });
   if (res.canceled || !res.filePath) return null;
   return exportVaultZip(store.vaultRoot, res.filePath, password);
@@ -240,7 +243,7 @@ ipcMain.handle('backup:exportZip', async (_e, password?: string) => {
 ipcMain.handle('backup:importZip', async (_e, password?: string) => {
   const res = await dialog.showOpenDialog({
     properties: ['openFile'],
-    filters: [{ name: 'ExamVault Backup', extensions: ['zip'] }],
+    filters: [{ name: 'FormVault Backup', extensions: ['zip'] }],
   });
   if (res.canceled || res.filePaths.length === 0) return null;
   importVaultZip(res.filePaths[0], store.vaultRoot, password);
@@ -261,7 +264,7 @@ ipcMain.handle('backup:googleSignIn', async (_e, clientId: string, clientSecret:
 ipcMain.handle('backup:uploadDrive', async (_e, password?: string) => {
   const data = store.load();
   if (!data.googleDrive) throw new Error('Google Drive is not configured.');
-  const tmpZip = path.join(app.getPath('temp'), `examvault-drive-${Date.now()}.zip`);
+  const tmpZip = path.join(app.getPath('temp'), `formvault-drive-${Date.now()}.zip`);
   await exportVaultZip(store.vaultRoot, tmpZip, password);
   try {
     return await uploadToGoogleDrive(tmpZip, data.googleDrive);

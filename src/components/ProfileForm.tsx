@@ -57,8 +57,8 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     if (!fileId || !profile.files[fileId]) return null;
     const meta = profile.files[fileId];
     return (
-      <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs">
-        <span className="truncate text-slate-300" title={meta.originalName}>
+      <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs">
+        <span className="min-w-0 truncate text-slate-300" title={meta.originalName}>
           {meta.originalName} ({Math.round(meta.sizeBytes / 1024)} KB)
         </span>
         <div className="flex items-center gap-1 shrink-0">
@@ -108,14 +108,14 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   return (
     <div className="flex flex-col h-full">
       {/* Top Tabs + Save */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3 mb-4">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 border-b border-slate-800 pb-3 mb-4">
+        <div className="flex flex-nowrap sm:flex-wrap gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           {tabs.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setTab(t.key)}
-              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] ${
+              className={`shrink-0 inline-flex items-center gap-2 rounded-xl px-3 sm:px-3.5 py-2 text-xs font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 active:scale-[0.98] ${
                 tab === t.key
                   ? 'bg-indigo-600 text-white shadow'
                   : 'bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
@@ -133,7 +133,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               onSave();
               setIsEditing(false);
             }}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 transition"
+            className="shrink-0 self-end sm:self-auto inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 transition"
           >
             <Save className="w-4 h-4" />
             Save Profile
@@ -142,7 +142,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
           <button
             type="button"
             onClick={() => setIsEditing(true)}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition"
+            className="shrink-0 self-end sm:self-auto inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition"
           >
             <Pencil className="w-4 h-4" />
             Edit Profile

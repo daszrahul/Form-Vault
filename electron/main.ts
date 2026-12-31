@@ -12,7 +12,17 @@ let mainWindow: BrowserWindow | null = null;
 let store: VaultStore;
 
 function createWindow() {
-  Menu.setApplicationMenu(null);
+  if (process.platform === 'darwin') {
+    Menu.setApplicationMenu(
+      Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }])
+    );
+  } else {
+    Menu.setApplicationMenu(null);
+  }
+  const iconPath = path.join(__dirname, '../../build/icon.png');
+  if (process.platform === 'darwin' && !app.isPackaged && app.dock && fs.existsSync(iconPath)) {
+    app.dock.setIcon(iconPath);
+  }
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -20,7 +30,7 @@ function createWindow() {
     minHeight: 700,
     backgroundColor: '#020617',
     autoHideMenuBar: true,
-    icon: path.join(__dirname, '../../build/icon.png'),
+    icon: iconPath,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

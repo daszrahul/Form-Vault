@@ -1,5 +1,5 @@
 {
-  "name": "examvault",
+  "name": "formvault",
   "version": "1.0.0",
   "description": "Local-first desktop app for exam form profiles and document/image studio",
   "main": "dist-electron/electron/main.js",
@@ -41,8 +41,8 @@
     "wait-on": "^8.0.1"
   },
   "build": {
-    "appId": "com.examvault.app",
-    "productName": "ExamVault",
+    "appId": "com.formvault.app",
+    "productName": "FormVault",
     "directories": {
       "output": "release"
     },

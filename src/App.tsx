@@ -117,7 +117,7 @@ export default function App() {
         >
           <div className="flex items-center gap-2 text-indigo-400">
             <Lock className="w-6 h-6" />
-            <h1 className="text-lg font-bold text-slate-100">ExamVault Locked</h1>
+            <h1 className="text-lg font-bold text-slate-100">FormVault Locked</h1>
           </div>
           <input
             type="password"
@@ -148,10 +148,10 @@ export default function App() {
         <div className="space-y-5">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white">
-              EV
+              FV
             </div>
             <div>
-              <h1 className="text-sm font-bold leading-tight">ExamVault</h1>
+              <h1 className="text-sm font-bold leading-tight">FormVault</h1>
               <p className="text-[11px] text-slate-400">100% Local & Private</p>
             </div>
           </div>
@@ -252,7 +252,7 @@ export default function App() {
       <main className="flex-1 p-6 overflow-hidden">
         {!activeProfile ? (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-4">
-            <h2 className="text-xl font-bold text-slate-200">Welcome to ExamVault</h2>
+            <h2 className="text-xl font-bold text-slate-200">Welcome to FormVault</h2>
             <p className="text-sm text-slate-400 max-w-md">
               Store your qualifications, marksheets, PAN/DL, photos, signatures, and thumbprints locally—and resize them for any exam form in seconds.
             </p>
